@@ -7,6 +7,13 @@ The student fee submission actions are disabled by default. Set
 I-1 and I-2 changes (including rejected receipt resubmission) have been deployed
 and verified. Configure Paystack's callback URL to return to `/student/fees`.
 
+## APR resubmission
+
+Rejected APR editing is disabled by default because the existing backend only
+accepts draft edits. Set `VITE_APR_RESUBMISSION_READY=true` when building the
+frontend only after Ishak's I-7 backend changes have been deployed and verified.
+Students must edit and save a rejected report before submitting it again.
+
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
 Currently, two official plugins are available:
