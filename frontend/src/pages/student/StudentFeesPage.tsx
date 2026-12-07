@@ -1,9 +1,9 @@
 import { useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSearchParams } from "react-router-dom";
-import { isAxiosError } from "axios";
 import { getCurrentSession } from "../../api/courses";
 import { getFeeStatus, initOnlinePayment, payManual } from "../../api/fees";
+import { getApiErrorMessage } from "../../api/errorMessage";
 import LoadingSpinner from "../../components/LoadingSpinner";
 import Alert from "../../components/Alert";
 import { useAuth } from "../../context/AuthContext";
@@ -21,13 +21,6 @@ const STATUS_BADGE: Record<string, string> = {
 
 function isPayment(fee: FeeStatus | undefined): fee is FeePayment {
   return !!fee && "id" in fee;
-}
-
-function failureMessage(error: unknown, fallback: string) {
-  if (isAxiosError<{ detail?: string }>(error) && typeof error.response?.data?.detail === "string") {
-    return error.response.data.detail;
-  }
-  return fallback;
 }
 
 export default function StudentFeesPage() {
@@ -89,7 +82,7 @@ export default function StudentFeesPage() {
       setReceipt(null);
       if (receiptRef.current) receiptRef.current.value = "";
     } catch (err: unknown) {
-      setError(failureMessage(err, "Failed to submit payment. Please try again."));
+      setError(getApiErrorMessage(err, "Failed to submit payment. Please try again."));
     } finally {
       setSubmitting(false);
     }
@@ -111,7 +104,7 @@ export default function StudentFeesPage() {
       }
       window.location.assign(url.href);
     } catch (err: unknown) {
-      setError(failureMessage(err, "Could not start online payment. Please try again."));
+      setError(getApiErrorMessage(err, "Could not start online payment. Please try again."));
       setStartingCheckout(false);
     }
   };

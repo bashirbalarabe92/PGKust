@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from "react";
 import { Link } from "react-router-dom";
 import { isAxiosError } from "axios";
 import { getAvailableAllocations, getMyEnrollments, enroll } from "../../api/courses";
+import { getApiErrorMessage } from "../../api/errorMessage";
 import LoadingSpinner from "../../components/LoadingSpinner";
 import Alert from "../../components/Alert";
 import type { AvailableAllocation, Enrollment } from "../../types";
@@ -32,8 +33,8 @@ export default function StudentEnrollPage() {
           setEnrollments(data.enrollments);
         }
       })
-      .catch(() => {
-        if (active) setError("Failed to load available courses.");
+      .catch((err: unknown) => {
+        if (active) setError(getApiErrorMessage(err, "Failed to load available courses."));
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -63,11 +64,9 @@ export default function StudentEnrollPage() {
         setError("Your request was submitted, but the course list could not be refreshed. Reload the page.");
       }
     } catch (err: unknown) {
-      const response = isAxiosError<{ detail?: string }>(err) ? err.response : undefined;
+      const response = isAxiosError(err) ? err.response : undefined;
       setEnrollmentError({
-        message: typeof response?.data?.detail === "string"
-          ? response.data.detail
-          : "Enrollment failed. Please try again.",
+        message: getApiErrorMessage(err, "Enrollment failed. Please try again."),
         refused: response?.status === 400 || response?.status === 403,
       });
     } finally {
